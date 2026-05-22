@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LuckyHearts - Official Marriage Registry Terminal</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --netflix-red: #E50914;
+            --dark-bg: #141414;
+            --card-bg: #181818;
+            --text-light: #FFFFFF;
+            --text-grey: #AAAAAA;
+            --gold: #D4AF37;
+            --parchment: #faf6ee;
+            --ink-black: #111111;
+            --seal-red: #a71d1d;
+            --estamp-blue: #0b2545;
+        }
+
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background-color: var(--dark-bg); color: var(--text-light); overflow-x: hidden;
+        }
+
+        /* --- 1. ABSOLUTE CENTERED LOGIN GATEWAY --- */
+        #login-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), url('https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=1200&q=80') no-repeat center center/cover;
+            z-index: 9999; display: flex; justify-content: center; align-items: center;
+        }
+        .login-card {
+            background: rgba(0, 0, 0, 0.9); padding: 40px 25px; border-radius: 8px;
+            width: 90%; max-width: 360px; box-sizing: border-box; border: 1px solid #333; text-align: center;
+        }
+        .login-card h2 { margin-top: 0; margin-bottom: 25px; font-size: 1.6rem; font-weight: bold; color: #fff; letter-spacing: 0.5px; }
+        .input-group { margin-bottom: 20px; }
+        .input-group input {
+            width: 100%; padding: 14px; background: #222; border: 1px solid #444;
+            border-radius: 4px; color: white; font-size: 1rem; box-sizing: border-box; text-align: center;
+        }
+        .input-group input:focus { outline: none; border-color: var(--gold); }
+        .btn-login {
+            width: 100%; padding: 14px; background-color: var(--netflix-red); color: white;
+            border: none; border-radius: 4px; font-size: 1rem; font-weight: bold; cursor: pointer; transition: background 0.2s;
+        }
+        .btn-login:hover { background-color: #b80710; }
+        .error-msg { color: var(--netflix-red); font-size: 0.85rem; margin-top: 12px; display: none; font-weight: bold; }
+
+        /* --- 2. CINEMATIC NETFLIX INTRO --- */
+        #intro-container {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: #000000; z-index: 9998; justify-content: center; align-items: center;
+            opacity: 1; transition: opacity 0.5s ease;
+        }
+        .brand-logo-animation {
+            font-size: 3.2rem; color: var(--netflix-red); font-weight: 900; letter-spacing: -2px;
+            transform: scale(0.6); opacity: 0; text-shadow: 0 0 30px rgba(229, 9, 20, 0.8);
+            font-family: 'Impact', 'Arial Black', sans-serif;
+        }
+        .animate-logo { animation: netflixZoom 3.5s forwards cubic-bezier(0.42, 0, 0.58, 1); }
+        @keyframes netflixZoom {
+            0% { transform: scale(0.75); opacity: 0; letter-spacing: -4px; filter: blur(4px); }
+            15% { opacity: 1; filter: blur(0px); letter-spacing: 1px; }
+            65% { transform: scale(1.05); opacity: 1; letter-spacing: 4px; filter: blur(0px); }
+            100% { transform: scale(3.5); opacity: 0; filter: blur(12px); letter-spacing: 8px; }
+        }
+
+        /* --- 3. MAIN LIVE WEBSITE PANELS --- */
+        #main-content { display: none; padding: 20px 4% 40px 4%; box-sizing: border-box; }
+        
+        /* 🏛️ AP GOVERNMENT STAMP REGISTRY CERTIFICATE FRAMEWORK */
+        .a4-legal-deed-wrapper {
+            background-color: var(--parchment); border: 2px solid #6e5429; padding: 0; border-radius: 2px; color: var(--ink-black); box-shadow: 0 15px 40px rgba(0,0,0,0.8); position: relative; max-width: 800px; margin: 0 auto;
+        }
+        .ap-estamp-banner-header {
+            border: 3px solid var(--estamp-blue); margin: 20px; padding: 15px; background: #ffffff; position: relative; font-family: 'Times New Roman', Times, serif; text-align: center; color: var(--estamp-blue);
+        }
+        .estamp-top-title { font-size: 1.2rem; font-weight: bold; letter-spacing: 3px; text-transform: uppercase; margin: 0; }
+        .estamp-state-sub { font-size: 0.85rem; font-weight: bold; letter-spacing: 1px; color: #555; margin-top: 2px; }
+        .estamp-doc-nature { font-size: 1.35rem; font-weight: 900; color: #9e1b1b; margin: 12px 0 6px 0; letter-spacing: 0.5px; text-transform: uppercase; }
+        
+        .estamp-barcode-graphic {
+            width: 70%; height: 35px; background: repeating-linear-gradient(90deg, #111, #111 2px, #fff 2px, #fff 7px); margin: 8px auto; border-left: 4px solid #111; border-right: 2px solid #111;
+        }
+        .estamp-serial-string { font-family: monospace; font-size: 0.75rem; color: #444; font-weight: bold; margin-bottom: 12px; }
+        
+        .estamp-ledger-table {
+            display: grid; grid-template-columns: repeat(2, 1fr); border-top: 1px solid var(--estamp-blue); border-left: 1px solid var(--estamp-blue); font-size: 0.8rem; font-family: 'Times New Roman', serif; text-align: left; background-color: #fafafa;
+        }
+        .ledger-cell { padding: 8px 12px; border-bottom: 1px solid var(--estamp-blue); border-right: 1px solid var(--estamp-blue); line-height: 1.4; }
+        .ledger-cell strong { text-transform: uppercase; color: var(--estamp-blue); font-size: 0.75rem; display: block; margin-bottom: 1px; }
+
+        /* Document Text Viewport */
+        .deed-scroll-viewport { padding: 30px 35px; }
+        .deed-page-pane { display: none; }
+        .deed-page-pane.active-pane { display: block; }
+
+        .deed-section-title { font-family: 'Times New Roman', serif; font-weight: bold; color: var(--estamp-blue); border-bottom: 1px dashed #abc0d4; margin-top: 30px; margin-bottom: 15px; font-size: 1.25rem; text-transform: uppercase; padding-bottom: 4px; }
+        .deed-full-paragraph { font-family: 'Times New Roman', Times, serif; font-size: 1.12rem; line-height: 1.8; text-align: justify; margin-bottom: 20px; text-indent: 30px; }
+        
+        .deed-party-block { display: flex; justify-content: space-between; margin: 20px 0; background: #fdfdfd; padding: 15px; border-radius: 4px; border: 1px solid #cbd5e1; }
+        .deed-party-col { width: 48%; font-family: 'Times New Roman', Times, serif; }
+        .deed-party-col h4 { margin: 0 0 6px 0; color: var(--estamp-blue); font-size: 1.1rem; border-bottom: 1px dashed #cbd5e1; padding-bottom: 4px; text-transform: uppercase; }
+        .deed-party-col p { margin: 4px 0; font-size: 0.95rem; color: #222; }
+
+        .deed-pagination-bar { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #cbd5e1; padding: 12px 30px; background-color: #f8f9fa; }
+        .deed-turn-btn { background-color: var(--estamp-blue); color: white; border: none; padding: 8px 18px; font-size: 0.85rem; font-weight: bold; border-radius: 4px; cursor: pointer; }
+        .deed-turn-btn:disabled { background-color: #cbd5e1; color: #94a3b8; cursor: not-allowed; }
+        .deed-indicator-lbl { font-size: 0.85rem; font-weight: bold; color: #475569; font-family: monospace; }
+
+        /* Verification Signature Units */
+        .deed-signatures-dock { display: flex; justify-content: space-between; margin-top: 35px; padding-top: 20px; border-top: 1px dashed #cbd5e1; }
+        .deed-sig-card { width: 46%; text-align: center; position: relative; }
+        .deed-sig-underline { border-top: 1px solid #333; margin-top: 40px; margin-bottom: 5px; }
+        .deed-sig-title { font-family: 'Times New Roman', serif; font-size: 0.8rem; color: #444; text-transform: uppercase; font-weight: bold; }
+        .deed-font-signature { font-family: 'Brush Script MT', cursive, sans-serif; font-size: 2.1rem; color: #163e70; height: 35px; transition: all 0.3s; }
+        
+        #sig-bava-line { font-family: 'Brush Script MT', cursive, sans-serif; font-size: 2rem; color: #163e70; }
+        #sig-ammulu-area { opacity: 0; filter: blur(3px); }
+        #sig-ammulu-area.unlocked-sig { opacity: 1; filter: blur(0px); }
+
+        .sig-interactive-btn { background-color: var(--netflix-red); color: white; border: none; padding: 14px 20px; font-size: 1rem; font-weight: bold; border-radius: 4px; cursor: pointer; margin-top: 15px; width: 100%; box-shadow: 0 4px 10px rgba(229,9,20,0.2); }
+        .sig-interactive-btn:disabled { background-color: #cbd5e1; color: #94a3b8; cursor: not-allowed; box-shadow: none; }
+        
+        .official-seal-stamp {
+            position: absolute; top: 40%; right: 12%; width: 150px; height: 150px; border: 4px double var(--seal-red); border-radius: 50%; color: var(--seal-red); display: flex; flex-direction: column; justify-content: center; align-items: center; font-weight: bold; opacity: 0; font-size: 0.7rem; text-align: center; font-family: sans-serif; letter-spacing: 0.5px; pointer-events: none; transform: rotate(-18deg) scale(2.5); transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); z-index: 10;
+        }
+        .official-seal-stamp.signed-active { opacity: 0.85; transform: rotate(-18deg) scale(1); }
+
+        /* 📸 COMPACT REGISTRY FILM STRIP CONTAINER */
+        .photo-vault-row-section { padding: 30px 0 10px 0; border-top: 1px dashed #cbd5e1; margin-top: 30px; }
+        .filmstrip-vertical-layout { display: flex; flex-direction: column; gap: 15px; margin-top: 15px; width: 100%; max-width: 420px; margin-left: auto; margin-right: auto; }
+        .filmstrip-frame-card { background: #ffffff; border: 1px solid #ddd; padding: 10px 10px 25px 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.06); border-radius: 2px; box-sizing: border-box; background-size: cover; background-position: center; height: 240px; }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen">
+        <div class="login-card">
+            <h2>Enter Access Key</h2>
+            <div class="input-group">
+                <input type="password" id="password-gate" placeholder="••••••••" autocomplete="current-password">
+            </div>
+            <button class="btn-login" onclick="validateSecretPasskey()">Access Covenant Vault</button>
+            <div class="error-msg" id="error-alert">Incorrect passcode. Hint: Look inside your heart!</div>
+        </div>
+    </div>
+
+    <div id="intro-container">
+        <div class="brand-logo-animation" id="animatedLogo">LUCKYHEARTS</div>
+        <audio id="tudum-sound" preload="auto" crossorigin="anonymous">
+            <source src="https://assets.mixkit.co/active_storage/sfx/2869/2869-84.wav" type="audio/wav">
+        </audio>
+    </div>
+
+    <div id="main-content">
+        <div class="a4-legal-deed-wrapper">
+            
+            <div class="official-seal-stamp" id="official-stamp-node">
+                <div style="font-size:0.6rem;">AP REGISTRY DIRECTORY</div>
+                <div style="margin: 2px 0; border-top: 1px dashed var(--seal-red); width: 110px;"></div>
+                <div style="font-size:0.85rem; font-weight:900; color:var(--seal-red);">COVENANT FILED</div>
+                <div id="stamp-datetime" style="font-size:0.55rem; font-weight:bold; margin-top:2px; color:#333; line-height:1.2;"></div>
+            </div>
+
+            <div class="ap-estamp-banner-header">
+                <div class="estamp-top-title">Government of Andhra Pradesh</div>
+                <div class="estamp-state-sub">Registration and Stamps Department • Electronic Certificate</div>
+                <div class="estamp-barcode-graphic"></div>
+                <div class="estamp-serial-string">CERTIFICATE NO: IN-AP89943458172026M • AP-REGISTRY-M006</div>
+                
+                <div class="estamp-doc-nature">Certificate of Marriage Registration & Permanent Covenant Deed</div>
+                
+                <div class="estamp-box-ledger-wrapper" style="margin-top:15px;">
+                    <div class="estamp-ledger-table">
+                        <div class="ledger-cell"><strong>Deed Execution Date</strong>23-May-2026 (Official Covenant Archive Lock)</div>
+                        <div class="ledger-cell"><strong>Stamp Duty Value Paid</strong>INR 7,00,007 / Lifetime Devotion Bond</div>
+                        <div class="ledger-cell"><strong>First Party (Groom)</strong>Karri Mohan Satish Reddy</div>
+                        <div class="ledger-cell"><strong>Second Party (Bride)</strong><span id="m-name-cell">Bethireddy Sri Lakshmi Sruthi</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="deed-scroll-viewport">
+                
+                <div class="deed-page-pane active-pane" id="deed-p1">
+                    <div class="deed-section-title">Page 1: Preamble, Statutory Framework & Love Foundations</div>
+                    <div class="deed-full-paragraph">This instrument of permanent marital registration and non-revocable emotional alignment is formally executed on this day of May 23, 2026, to record an unbreakable, sovereign alliance between the contracting parties described herein. Let history state across all regional directories that this document marks the magnificent conclusion of seven continuous seasons of absolute emotional investment, romantic devotion, and spatial transition between the geographical sectors of Tanuku and Pentapadu. Both parties declare under the absolute jurisdiction of unconditional love that the baseline foundations of this contract are non-revocable, self-sustaining, and legally binding across all dimensions of their shared future existence, establishing a permanent baseline node that no temporal disruption shall ever dissolve.</div>
+                    <div class="deed-full-paragraph">This charter explicitly decrees that the love, affection, and admiration shared between the entities acts as the core constitutional authority of their home. The First Party guarantees an endless reservoir of emotional safety, validation, and romantic reassurance, ensuring the Second Party remains the un-contested center of his thoughts. Both parties commit to protecting this connection from external stresses, prioritizing deep emotional check-ins, validation loops, and absolute transparency to ensure their heart synchronization remains locked perfectly at zero centimeters for all time.</div>
+                </div>
+
+                <div class="deed-page-pane" id="deed-p2">
+                    <div class="deed-section-title">Page 2: Identity Profiles & Hard Work Properties Archive</div>
+                    <div class="deed-full-paragraph">Let the statutory records of the department permanently register the certified personal profiles and absolute asset declarations of the participating stakeholders under this mutual tracking alliance:</div>
+                    
+                    <div class="deed-party-block">
+                        <div class="deed-party-col">
+                            <h4>The First Party (Groom / Bava)</h4>
+                            <p><strong>Full Identity:</strong> Karri Mohan Satish Reddy</p>
+                            <p><strong>Terminal Node:</strong> Tanuku, West Godavari, AP</p>
+                            <p><strong>Covenant Role:</strong> Ultimate Provider, Shield, & Forever Lover</p>
+                        </div>
+                        <div class="deed-party-col" style="border-left: 1px dashed #cbd5e1; padding-left: 20px;">
+                            <h4>The Second Party (Bride / Ammulu)</h4>
+                            <p><strong>Full Identity:</strong> <span class="bride-legal-string">Bethireddy Sri Lakshmi Sruthi</span></p>
+                            <p><strong>Terminal Node:</strong> Pentapadu, West Godavari, AP</p>
+                            <p><strong>Covenant Role:</strong> Absolute Sovereign Controller of Heart</p>
+                        </div>
+                    </div>
+
+                    <div class="deed-section-title">The Dedicated Property Ownership Charter</div>
+                    <div class="deed-full-paragraph">Let it be explicitly recorded within the asset logs of this registry that all core assets, gold holdings, and properties compiled under the Groom's title have been built through **2 full years of dedicated, exhaustive professional hard work** and tactical career execution. The Groom hereby declares that these hard-earned holdings are not individual assets, but are permanently registered as mutual property reserved entirely for the security, luxury, and lifelong comfort of the Second Party, acting as a material testament to his focus and protective mandate over her universe.</div>
+                </div>
+
+                <div class="deed-page-pane" id="deed-p3">
+                    <div class="deed-section-title">Page 3: Financial Trusts, Conflict Mitigation & Intimacy Preservation</div>
+                    <div class="deed-full-paragraph"><strong>Article I (Financial Trust & Material Growth):</strong> Both parties decree that all past, present, and future income channels, fiscal structures, and material assets shall be managed with absolute transparency, emphasizing the total economic protection of the Bride. The Groom binds himself to fulfill all pending material guarantees, continually building an ironclad estate that ensures her total peace of mind, luxury, and complete long-term financial freedom, ensuring her corporate journey remains a choice and never an exhausting burden.</div>
+                    <div class="deed-full-paragraph"><strong>Article II (Conflict Mitigation Protocols):</strong> Let it be recorded that whenever an emotional conflict, distance-induced misunderstanding, or verbal friction occurs, a dedicated emergency food safeline mechanism is locked into the domestic parameters. Transmitting an overlay craving package signals an automatic declaration of immediate peace where the Groom takes full routing responsibility, ordering her exact local specialties to instantly dissolve any argument and restore total harmony.</div>
+                    <div class="deed-full-paragraph"><strong>Article III (Marital Physical Intimacy Preservation):</strong> This article explicitly seals the permanent preservation of active physical connection, romantic passion, and marital physical intimacy (sex) as a core pillar of their connection. Both parties pledge to never allow professional stress, exhaustion, or domestic routines to dilute their raw physical connection, committing to actively prioritize intimate closeness, playful touch, and deep, passionate expressions of desire to keep their fire burning just as intensely as it did in season one.</div>
+                </div>
+
+                <div class="deed-page-pane" id="deed-p4">
+                    <div class="deed-section-title">Page 4: Offspring Guardrails, Quality Time & Health Logistics</div>
+                    <div class="deed-full-paragraph"><strong>Article IV (Offspring Protection & Future Children):</strong> When the timeline matures for the welcome of future offspring and children, both stakeholders pledge to co-author an environment of absolute emotional security, balanced discipline, and deep affection. They commit to raising their children with strong cultural roots, exceptional values, and unlimited encouragement, ensuring that parenting remains a shared journey where neither party feels overwhelmed or unsupported.</div>
+                    <div class="deed-full-paragraph"><strong>Article V (Spending Quality Time Allocation):</strong> Recognizing the strain of remote communication parameters, a non-negotiable mandate is established for allocating dedicated, uninterrupted quality time. Both parties commit to regular tech-free date nights, deliberate shared movie screenings, spontaneous weekend getaways, and extensive annual travel tours to continuously explore the globe together, refreshing their memories and keeping their connection alive.</div>
+                    <div class="deed-full-paragraph"><strong>Article VI (Cooking, Food Diet & Proactive Health):</strong> This article structures the culinary and wellness logistics of their household, noting that menu selections from the *Tadepalligudem Cravings Terminals* can be launched freely by the Bride whenever she desires. Both parties commit to proactive health tracking, maintaining balanced nutritional diets, engaging in regular physical wellness, and shielding each other from stress, ensuring that they grow old together in peak physical vitality and mental strength.</div>
+                </div>
+
+                <div class="deed-page-pane" id="deed-p5">
+                    <div class="deed-section-title">Page 5: Career Progression, Boundaries & Execution Portal</div>
+                    <div class="deed-full-paragraph"><strong>Article VII (Career Progression & Professional Boundaries):</strong> Both parties pledge absolute support toward each other's professional paths, explicitly celebrating her corporate brilliance and elite standing within **GoCrisp**. They bind themselves to maintain crisp professional boundaries, shielding their private sanctuary from corporate intrusions, and ensuring that professional ambitions serve to empower their home, never to isolate or pull them apart.</div>
+                    <div class="deed-full-paragraph">This represents the final execution clause of the deed. Let it be certified that upon triggering the signature module below, a permanent, historic transfiguration occurs. The contracting Bride’s identity profile will completely overwrite her maiden records across this platform, legally and permanently registering her name as **Karri Sri Lakshmi Sruthi** within the official seal records of the sovereign department.</div>
+                    
+                    <div class="deed-signatures-dock">
+                        <div class="deed-sig-card">
+                            <div class="deed-font-signature" id="sig-bava-line">Karri Mohan Satish Reddy</div>
+                            <div class="deed-sig-underline"></div>
+                            <div class="deed-sig-title">Signature of the Groom</div>
+                        </div>
+                        <div class="deed-sig-card">
+                            <div class="deed-font-signature" id="sig-ammulu-area">Karri Sri Lakshmi Sruthi</div>
+                            <div class="deed-sig-underline"></div>
+                            <div class="deed-sig-title">Signature of the Bride</div>
+                            <button class="sig-interactive-btn" id="sign-doc-btn" onclick="ratifyLifetimeCovenantDeed()">Affix Electronic Seal & Sign</button>
+                        </div>
+                    </div>
+
+                    <div class="photo-vault-row-section">
+                        <div class="filmstrip-vertical-layout">
+                            <div class="filmstrip-frame-card" style="background-image: url('image_40edd7.png');"></div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="deed-pagination-bar" id="deed-nav-control-panel">
+                <button class="deed-turn-btn" id="btn-pane-prev" onclick="shiftDeedPane(-1)" disabled>Previous</button>
+                <span class="deed-indicator-lbl" id="pane-num-lbl">Page 1 of 5</span>
+                <button class="deed-turn-btn" id="btn-pane-next" onclick="shiftDeedPane(1)">Next</button>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const SECRETPASS_KEY = "MyHeart";
+
+        // Multi-Page Legal Deed Navigation Engine
+        let currentDeedPane = 1;
+        function shiftDeedPane(direction) {
+            document.getElementById(`deed-p${currentDeedPane}`).classList.remove("active-pane");
+            currentDeedPane += direction;
+            document.getElementById(`deed-p${currentDeedPane}`).classList.add("active-pane");
+            
+            document.getElementById("btn-pane-prev").disabled = (currentDeedPane === 1);
+            document.getElementById("btn-pane-next").disabled = (currentDeedPane === 5);
+            document.getElementById("pane-num-lbl").innerText = `Page ${currentDeedPane} of 5`;
+        }
+
+        // --- 🎉 DYNAMIC NEXT-LEVEL MULTIPHASE CONFETTI BLAST SEQUENCE ---
+        function ratifyLifetimeCovenantDeed() {
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('en-IN', { dateStyle: 'medium' });
+            const timeStr = now.toLocaleTimeString('en-IN', { timeStyle: 'short' });
+            document.getElementById("stamp-datetime").innerHTML = `${dateStr}<br>${timeStr}`;
+
+            document.querySelectorAll(".bride-legal-string").forEach(node => {
+                node.innerText = "Karri Sri Lakshmi Sruthi";
+                node.style.color = "#0b2545"; node.style.fontWeight = "bold";
+            });
+
+            document.getElementById("m-name-cell").innerText = "Karri Sri Lakshmi Sruthi";
+            document.getElementById("sig-ammulu-area").classList.add("unlocked-sig");
+            document.getElementById("official-stamp-node").classList.add("signed-active");
+            
+            document.getElementById("sign-doc-btn").disabled = true;
+            document.getElementById("sign-doc-btn").style.backgroundColor = "#475569";
+            document.getElementById("sign-doc-btn").innerText = "Covenant Registered & Sealed";
+            document.getElementById("deed-nav-control-panel").style.opacity = "0.6";
+
+            // 🔥 DYNAMIC EXPLOSIVE FIREWORKS SEQUENCE
+            var duration = 5 * 1000; var end = Date.now() + duration;
+            (function frame() {
+                confetti({ particleCount: 7, angle: 60, spread: 65, origin: { x: 0, y: 0.8 }, colors: ['#E50914', '#0b2545', '#D4AF37', '#ffffff'] });
+                confetti({ particleCount: 7, angle: 120, spread: 65, origin: { x: 1, y: 0.8 }, colors: ['#E50914', '#0b2545', '#D4AF37', '#ffffff'] });
+                if (Math.random() > 0.85) {
+                    confetti({ particleCount: 35, startVelocity: 45, spread: 360, ticks: 60, origin: { x: Math.random(), y: Math.random() - 0.2 }, colors: ['#D4AF37', '#cb202d', '#ffffff'] });
+                }
+                if (Date.now() < end) { requestAnimationFrame(frame); }
+            }());
+
+            // Forward structural legal verification confirmation to Telegram Bot
+            const legalMessagePayload = `🏛️ AP CERTIFICATE DEED APPROVED & SIGNED!\n\nBethireddy Sri Lakshmi Sruthi has authorized her Official Marriage Registration Covenant Deed! 💍✨\n\n?? NEW IDENTITY SEAL REGISTERED:\n?? Name: KARRI SRI LAKSHMI SRUTHI\n\n🕒 Verification Timestamp: ${dateStr} at ${timeStr}\n\n📁 PDF Export System: PDF copy generated and archived inside your private database node room, Bava! ??`;
+            fetch(`https://api.telegram.org/bot8994345817:AAHocUkc-n9ihGT6KruGNLBOYRDSHefHMdg/sendMessage?chat_id=6336069779&text=${encodeURIComponent(legalMessagePayload)}`, { mode: 'no-cors' });
+        }
+
+        function playNetflixIntroSequence(onComplete) {
+            const introBox = document.getElementById("intro-container");
+            const logoText = document.getElementById("animatedLogo");
+            const audio = document.getElementById("tudum-sound");
+
+            introBox.style.opacity = '1'; introBox.style.display = "flex";
+            logoText.classList.remove("animate-logo");
+            void logoText.offsetWidth; logoText.classList.add("animate-logo");
+            
+            audio.muted = false; audio.volume = 0.8; audio.currentTime = 0;
+            audio.play().catch(e => console.log("Audio contextual lock bypass active."));
+
+            setTimeout(() => {
+                introBox.style.opacity = '0';
+                setTimeout(() => { introBox.style.display = "none"; onComplete(); }, 500);
+            }, 3300);
+        }
+
+        function validateSecretPasskey() {
+            const enteredPass = document.getElementById("password-gate").value;
+            const errorAlert = document.getElementById("error-alert");
+
+            if(enteredPass === SECRETPASS_KEY) {
+                document.getElementById("login-screen").style.display = "none";
+                playNetflixIntroSequence(() => {
+                    document.getElementById("main-content").style.display = "block";
+                });
+            } else { errorAlert.style.display = "block"; }
+        }
+    </script>
+</body>
+</html>
